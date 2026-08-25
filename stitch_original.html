@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>SNITCH - UNLEASH THE MONSTER</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=JetBrains+Mono:wght@500&amp;family=Space+Grotesk:wght@400;700&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <!-- GSAP for Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "surface-tint": "#c6c6c7",
+                        "inverse-surface": "#e2e2e2",
+                        "on-secondary-fixed-variant": "#474646",
+                        "secondary-container": "#474646",
+                        "surface-bright": "#38393a",
+                        "secondary-fixed-dim": "#c9c6c5",
+                        "on-tertiary-fixed-variant": "#474746",
+                        "tertiary-fixed": "#e5e2e1",
+                        "background": "#121414",
+                        "error": "#ffb4ab",
+                        "surface-dim": "#121414",
+                        "inverse-primary": "#5d5f5f",
+                        "surface": "#121414",
+                        "on-background": "#e2e2e2",
+                        "on-secondary": "#313030",
+                        "on-primary-container": "#636565",
+                        "on-secondary-container": "#b7b4b4",
+                        "error-container": "#93000a",
+                        "on-secondary-fixed": "#1c1b1b",
+                        "on-error-container": "#ffdad6",
+                        "primary": "#ffffff",
+                        "surface-variant": "#333535",
+                        "tertiary-container": "#e5e2e1",
+                        "surface-container-highest": "#333535",
+                        "tertiary-fixed-dim": "#c8c6c5",
+                        "secondary": "#c9c6c5",
+                        "surface-container-low": "#1a1c1c",
+                        "on-surface": "#e2e2e2",
+                        "surface-container-high": "#282a2b",
+                        "on-primary-fixed": "#1a1c1c",
+                        "on-tertiary": "#313030",
+                        "on-error": "#690005",
+                        "on-primary-fixed-variant": "#454747",
+                        "on-tertiary-fixed": "#1c1b1b",
+                        "secondary-fixed": "#e5e2e1",
+                        "on-tertiary-container": "#656464",
+                        "surface-container-lowest": "#0d0e0f",
+                        "on-primary": "#2f3131",
+                        "primary-fixed-dim": "#c6c6c7",
+                        "primary-container": "#e2e2e2",
+                        "primary-fixed": "#e2e2e2",
+                        "surface-container": "#1e2020",
+                        "inverse-on-surface": "#2f3131",
+                        "outline": "#8e9192",
+                        "on-surface-variant": "#c4c7c8",
+                        "outline-variant": "#444748",
+                        "tertiary": "#ffffff"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "gutter": "24px",
+                        "margin-desktop": "64px",
+                        "container-max": "1440px",
+                        "section-gap": "160px",
+                        "unit": "8px",
+                        "margin-mobile": "20px"
+                    },
+                    fontFamily: {
+                        "body-lg": ["Space Grotesk"],
+                        "headline-lg": ["Bebas Neue"],
+                        "body-md": ["Space Grotesk"],
+                        "display-xl": ["Bebas Neue"],
+                        "display-xl-mobile": ["Bebas Neue"],
+                        "button": ["Space Grotesk"],
+                        "headline-md": ["Bebas Neue"],
+                        "label-caps": ["JetBrains Mono"]
+                    },
+                    fontSize: {
+                        "body-lg": ["18px", { lineHeight: "28px", fontWeight: "400" }],
+                        "headline-lg": ["64px", { lineHeight: "64px", letterSpacing: "0.02em", fontWeight: "400" }],
+                        "body-md": ["16px", { lineHeight: "24px", fontWeight: "400" }],
+                        "display-xl": ["120px", { lineHeight: "110px", letterSpacing: "-0.02em", fontWeight: "400" }],
+                        "display-xl-mobile": ["72px", { lineHeight: "68px", letterSpacing: "-0.01em", fontWeight: "400" }],
+                        "button": ["14px", { lineHeight: "20px", letterSpacing: "0.05em", fontWeight: "700" }],
+                        "headline-md": ["32px", { lineHeight: "36px", letterSpacing: "0.05em", fontWeight: "400" }],
+                        "label-caps": ["12px", { lineHeight: "16px", letterSpacing: "0.1em", fontWeight: "500" }]
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #121414;
+            color: #ffffff;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* Custom Cursor */
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s, background-color 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cursor-dot.active {
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .cursor-text {
+            display: none;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            color: white;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .cursor-dot.active .cursor-text {
+            display: block;
+        }
+
+        /* Loading Screen */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 9998;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .masked-reveal {
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%);
+        }
+
+        /* Hide scrollbar for horizontal scroll */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+
+<body class="antialiased font-body-md text-body-md bg-background text-primary">
+    <!-- Custom Cursor -->
+    <div class="cursor-dot" id="cursor"><span class="cursor-text" id="cursor-text">EXPLORE</span></div>
+    <!-- Loading Screen -->
+    <div id="loader">
+        <h1 class="font-display-xl text-display-xl tracking-[0.2em] opacity-0" id="loader-text">SNITCH</h1>
+        <div class="w-48 h-px bg-surface-variant mt-8 overflow-hidden relative">
+            <div class="absolute inset-y-0 left-0 bg-white w-0" id="loader-bar"></div>
+        </div>
+    </div>
+    <!-- TopNavBar from JSON -->
+    <nav
+        class="fixed top-0 w-full backdrop-blur-xl border-b border-white/10 z-50 bg-background/80 dark:bg-background/80 transition-all duration-500 ease-out flex justify-between items-center px-margin-desktop py-4 max-w-container-max mx-auto md:px-margin-desktop px-margin-mobile">
+        <div class="text-headline-md font-headline-md text-primary tracking-widest uppercase">
+            SNITCH
+        </div>
+        <div class="hidden md:flex gap-8 items-center">
+            <a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-500 font-button text-button uppercase tracking-widest"
+                href="#">The Formula</a>
+            <a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-500 font-button text-button uppercase tracking-widest"
+                href="#">Vessels</a>
+            <a class="text-primary font-bold border-b border-primary pb-1 font-button text-button uppercase tracking-widest"
+                href="#">Transmission</a>
+            <a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-500 font-button text-button uppercase tracking-widest"
+                href="#">Archive</a>
+        </div>
+        <button
+            class="bg-primary text-background font-button text-button px-6 py-3 uppercase tracking-widest hover:bg-white/90 transition-colors cursor-hover"
+            data-cursor="SECURE">
+            Secure Order
+        </button>
+    </nav>
+    <main class="opacity-0" id="main-content">
+        <!-- Hero Section -->
+        <section class="relative h-screen w-full flex items-center justify-center overflow-hidden">
+            <!-- Background Elements -->
+            <div class="absolute inset-0 z-0">
+                <!-- STITCH_SHADER_START:ANIMATION_8 class="absolute inset-0 w-full h-full opacity-60" -->
+                <div class="absolute inset-0 w-full h-full opacity-60" style="display:block;">
+                    <canvas id="shader-canvas-ANIMATION_8" style="display:block;width:100%;height:100%"></canvas>
+                    <script>
+                            (function () {
+                                const canvas = document.getElementById('shader-canvas-ANIMATION_8');
+
+                                // Sync the WebGL drawing-buffer size with the CSS-driven layout size.
+                                // This fires on initial layout and whenever the element is resized.
+                                function syncSize() {
+                                    const w = canvas.clientWidth || 1280;
+                                    const h = canvas.clientHeight || 720;
+                                    if (canvas.width !== w || canvas.height !== h) {
+                                        canvas.width = w;
+                                        canvas.height = h;
+                                    }
+                                }
+                                if (typeof ResizeObserver !== 'undefined') {
+                                    new ResizeObserver(syncSize).observe(canvas);
+                                }
+                                syncSize();
+
+                                const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+                                if (!gl) return;
+                                const vs = `attribute vec2 a_position;
+varying vec2 v_texCoord;
+void main() {
+  v_texCoord = a_position * 0.5 + 0.5;
+  gl_Position = vec4(a_position, 0.0, 1.0);
+}`;
+                                const fs = `precision highp float;
+uniform float u_time;
+uniform vec2 u_resolution;
+uniform vec2 u_mouse;
+varying vec2 v_texCoord;
+
+float hash(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+}
+
+void main() {
+    vec2 uv = v_texCoord;
+    vec2 p = (gl_FragCoord.xy * 2.0 - u_resolution.xy) / min(u_resolution.x, u_resolution.y);
+    
+    // Slow liquid-like movement
+    float t = u_time * 0.2;
+    p.x += sin(p.y * 2.0 + t) * 0.1;
+    p.y += cos(p.x * 2.0 + t) * 0.1;
+    
+    // Dark liquid texture base
+    float noise = hash(uv + floor(u_time * 5.0) * 0.001);
+    float color = 0.02 + 0.03 * sin(length(p) * 4.0 - t);
+    
+    // Faint light streak
+    float streak = smoothstep(0.1, 0.0, abs(p.x + p.y * 0.5 - sin(t * 0.5) * 2.0));
+    color += streak * 0.05;
+    
+    // Grain
+    color += noise * 0.01;
+    
+    // Vignette
+    float vig = 1.0 - smoothstep(0.5, 1.5, length(uv - 0.5) * 2.0);
+    color *= vig;
+
+    gl_FragColor = vec4(vec3(color), 1.0);
+}`;
+                                function cs(type, src) {
+                                    const s = gl.createShader(type);
+                                    gl.shaderSource(s, src);
+                                    gl.compileShader(s);
+                                    return s;
+                                }
+                                const prog = gl.createProgram();
+                                gl.attachShader(prog, cs(gl.VERTEX_SHADER, vs));
+                                gl.attachShader(prog, cs(gl.FRAGMENT_SHADER, fs));
+                                gl.linkProgram(prog);
+                                gl.useProgram(prog);
+                                const buf = gl.createBuffer();
+                                gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+                                gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+                                const pos = gl.getAttribLocation(prog, 'a_position');
+                                gl.enableVertexAttribArray(pos);
+                                gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
+                                const uTime = gl.getUniformLocation(prog, 'u_time');
+                                const uRes = gl.getUniformLocation(prog, 'u_resolution');
+                                const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+
+                                // u_mouse is in pixel coordinates matching u_resolution (ShaderToy convention).
+                                // Shaders that need normalized coords should use: u_mouse / u_resolution.
+                                let mouse = { x: canvas.width / 2, y: canvas.height / 2 };
+                                window.addEventListener('mousemove', (event) => {
+                                    const rect = canvas.getBoundingClientRect();
+                                    if (rect.width && rect.height) {
+                                        const nx = (event.clientX - rect.left) / rect.width;
+                                        const ny = 1.0 - (event.clientY - rect.top) / rect.height;
+                                        mouse.x = nx * canvas.width;
+                                        mouse.y = ny * canvas.height;
+                                    }
+                                });
+
+                                function render(t) {
+                                    if (typeof ResizeObserver === 'undefined') syncSize();
+                                    gl.viewport(0, 0, canvas.width, canvas.height);
+                                    if (uTime) gl.uniform1f(uTime, t * 0.001);
+                                    if (uRes) gl.uniform2f(uRes, canvas.width, canvas.height);
+                                    if (uMouse) gl.uniform2f(uMouse, mouse.x, mouse.y);
+                                    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+                                    requestAnimationFrame(render);
+                                }
+                                render(0);
+                            })();
+                    </script>
+                </div>
+                <!-- STITCH_SHADER_END:ANIMATION_8 -->
+                <div class="absolute inset-0 bg-black/40"></div>
+                <img class="absolute inset-0 w-full h-full object-cover opacity-20 mix-blend-overlay"
+                    data-alt="A dark, abstract cinematic background featuring billowing black and silver smoke swirling against a stark black void. Ethereal, god-like light rays pierce through the dense atmosphere from above, creating a high-contrast noir-futuristic mood. The aesthetic is extremely premium, industrial, and raw, feeling like a slow-motion macro shot of liquid shadows."
+                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuAZBCIoPHWoKj0dBslsYNFONNJmQXvQyTRbnOU25qWSbAp-JrrdbR7zDRtJDlEvpMxbiSvaKNqHjoTL3k1Rnnv2rBrwjtwdjWgqk01hu6zleUTsnSxmTATa_Nk50G966u1gdadvScB2h7Tc5rZ-I_WAwePipzLemvj5imbcy3NrefTcSqJLF4S3Q37UEcGr-mI8JkL9zlbhJo9S-1G-u7-lj5NwAXIjUZCv70-4Xw2Azb4VXZCHxAleYA" />
+            </div>
+            <!-- Content -->
+            <div
+                class="relative z-10 w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop flex flex-col items-center justify-center h-full">
+                <h1
+                    class="font-display-xl-mobile md:font-display-xl text-display-xl-mobile md:text-display-xl text-center mb-8 uppercase tracking-tighter opacity-0 translate-y-12 hero-text">
+                    UNLEASH THE <br /> <span
+                        class="text-transparent bg-clip-text bg-gradient-to-b from-white to-white/20">MONSTER</span>
+                </h1>
+                <div class="relative w-64 md:w-96 h-[60vh] opacity-0 scale-90 hero-can cursor-hover" data-cursor="VIEW">
+                    <!-- Subtle spotlight -->
+                    <div
+                        class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-white/5 rounded-full blur-[100px]">
+                    </div>
+                    <img class="w-full h-full object-contain relative z-10 filter drop-shadow-2xl drop-shadow-[0_20px_50px_rgba(255,255,255,0.1)]"
+                        data-alt="A highly detailed, photorealistic 3D render of a black, sleek energy drink can floating in a dark studio environment. The can features deep, metallic etching and aggressive, jagged claw marks tearing through the surface. Condensation droplets cover the matte black metal. A subtle top-down spotlight illuminates the rim, emphasizing its premium, industrial, and unyielding design."
+                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuDKBvbrOeETIZKG0Gq6ZCeQfeMJO1Rl6jTWmRsTeyJaExITSkj9pZPxXM5AN406podvhMBejSj52yt_ElZzxLTq1FAvI2FgG18g2mpFQc5Way8114y-4rMcBtSMXXaI-0hyMGt0ZURjnfQ2Wt5XhYRV0xxZggj0fb5kSYy_WajpRTeWtIoUoQJhTOApSWUaqCOBlIwQAiGSt75f_HPJ4WbUtYgCgJl33NReJuOCLLonkvGHb3IdSIaXQA" />
+                </div>
+            </div>
+            <div class="absolute bottom-12 left-1/2 -translate-x-1/2 text-center hero-scroll opacity-0">
+                <span class="font-label-caps text-label-caps block mb-2 opacity-50">SCROLL TO INITIATE</span>
+                <span class="material-symbols-outlined animate-bounce">arrow_downward</span>
+            </div>
+        </section>
+        <!-- Meet the Monster Section -->
+        <section class="relative min-h-screen w-full overflow-hidden flex items-center justify-center py-section-gap">
+            <div class="absolute inset-0 z-0 bg-black">
+                <img class="w-full h-full object-cover opacity-30 monster-bg scale-110"
+                    data-alt="A massive, extreme close-up macro shot of a cybernetic eye filling the frame. The iris is an intricate swirl of dark, liquid metal chrome, contrasting with industrial mechanical gears, pistons, and stark black circuitry woven into the sclera. High-contrast monochromatic lighting creates deep shadows and sharp, bright highlights, exuding a menacing, high-tech, noir-futurism aesthetic."
+                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuAn8rMCVtgYA8yllnaxj_eJQhLPsJy-7YxL9vsUKk3YD97YPbp2I9n0oL1e6kPNkkZGwAn-Oqq91Cq7rNPsthdCXto7GmwUyI2T2JF6LNpj5ZeXK1JkBRAeMriqnGNdsxVeo5n1VwV6e1USDMMzylSFzfre-drJwkfwJ0HG7J5IBQtnYujnwIwacbCm1lFXw1lx8pkpDFNyW3yfVkvKk-rOyhr4hm_8j3xh2g3grRfddwPhGwkUXpZEJg" />
+            </div>
+            <div
+                class="relative z-10 w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop text-center mix-blend-difference">
+                <h2
+                    class="font-display-xl-mobile md:font-display-xl text-display-xl-mobile md:text-display-xl uppercase tracking-tighter mb-12 monster-text opacity-0">
+                    MEET THE<br />MONSTER
+                </h2>
+                <div class="max-w-2xl mx-auto font-body-lg text-body-lg text-white/70 monster-desc opacity-0">
+                    <p class="mb-6">Not for the faint of heart. Formulated with weapon-grade caffeine and synthetic
+                        taurine variants.</p>
+                    <a class="inline-flex items-center gap-2 font-label-caps text-label-caps border border-white/20 px-6 py-3 uppercase hover:bg-white hover:text-black transition-colors duration-300"
+                        href="#">
+                        ACCESS INTEL <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+        <!-- Cinematic Urban Section -->
+        <section class="relative h-[80vh] w-full overflow-hidden flex items-center">
+            <div class="absolute inset-0 z-0">
+                <img class="w-full h-full object-cover urban-bg scale-125 origin-center opacity-60"
+                    data-alt="A cinematic, highly detailed wide shot of a desolate, rain-slicked industrial alleyway at night. Stark, high-contrast monochrome lighting pours from solitary streetlamps, reflecting off puddles on the cracked asphalt. Towering brick buildings with aggressive fire escapes loom in the background, creating a moody, oppressive, and heavily textured noir environment."
+                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuB-nkjXeTr-15DWXXoDbS7DAaQ_Me177MgOrbU7BErpV4DYq1peBm1KQBYSVhEyTdKDpU14VGY-n-yrnFK7_qO-qdcQZnaaxxVPuOmg3calZZR0VSLLudhpP0rP9xvmN11xdL5w_LmJ0ghWPex0_yAOQlVpR_hFMS-WYXO1tic4b74H1khtiCl0H0stykBNKETsBhH8GJi2Ppu_wPPggEASw_mJ2e4eYAMPwU2JI-rnqrk6F_fHgG71qw" />
+                <div class="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background"></div>
+            </div>
+            <div
+                class="relative z-10 w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop text-center">
+                <h2
+                    class="font-display-xl-mobile md:text-[150px] leading-none uppercase tracking-tighter opacity-80 mix-blend-overlay urban-text translate-y-24">
+                    STAY HUNGRY
+                </h2>
+            </div>
+        </section>
+        <!-- Final CTA -->
+        <section class="relative py-section-gap w-full bg-surface-lowest flex items-center justify-center">
+            <div class="text-center w-full max-w-container-max px-margin-mobile md:px-margin-desktop">
+                <h2
+                    class="font-headline-lg md:font-display-xl text-headline-lg md:text-display-xl mb-12 uppercase tracking-tight cta-elem">
+                    READY TO UNLEASH IT?
+                </h2>
+                <div class="cta-elem">
+                    <button
+                        class="group relative bg-white text-black font-headline-md text-headline-md px-12 py-6 uppercase tracking-widest overflow-hidden cursor-hover"
+                        data-cursor="SECURE">
+                        <span
+                            class="relative z-10 transition-transform duration-500 group-hover:scale-110 inline-block">SECURE
+                            SUPPLY</span>
+                        <div
+                            class="absolute inset-0 bg-surface-tint transform scale-x-0 origin-left transition-transform duration-500 group-hover:scale-x-100 z-0">
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+    <!-- Footer from JSON -->
+    <footer
+        class="bg-background dark:bg-background border-t border-outline-variant w-full py-20 px-margin-mobile md:px-margin-desktop grid grid-cols-1 md:grid-cols-2 gap-gutter items-end max-w-container-max mx-auto z-10 relative">
+        <div class="flex flex-col gap-8">
+            <div class="font-headline-lg text-headline-lg text-primary opacity-20 uppercase tracking-widest">
+                SNITCH
+            </div>
+            <div class="font-label-caps text-label-caps text-on-surface-variant">
+                © 2024 SNITCH INDUSTRIAL. ALL RIGHTS RESERVED.
+            </div>
+        </div>
+        <div class="flex flex-wrap gap-6 md:justify-end font-label-caps text-label-caps">
+            <a class="text-on-surface-variant hover:text-primary transition-all duration-300 uppercase"
+                href="#">Instagram</a>
+            <a class="text-on-surface-variant hover:text-primary transition-all duration-300 uppercase"
+                href="#">Twitter</a>
+            <a class="text-on-surface-variant hover:text-primary transition-all duration-300 uppercase"
+                href="#">LinkedIn</a>
+            <a class="text-on-surface-variant hover:text-primary transition-all duration-300 uppercase"
+                href="#">Terms</a>
+            <a class="text-on-surface-variant hover:text-primary transition-all duration-300 uppercase"
+                href="#">Privacy</a>
+        </div>
+    </footer>
+    <script>
+        // Custom Cursor Logic
+        const cursor = document.getElementById('cursor');
+        const cursorText = document.getElementById('cursor-text');
+
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        document.querySelectorAll('.cursor-hover').forEach(item => {
+            item.addEventListener('mouseenter', (e) => {
+                cursor.classList.add('active');
+                if (e.target.dataset.cursor) {
+                    cursorText.innerText = e.target.dataset.cursor;
+                }
+            });
+            item.addEventListener('mouseleave', () => {
+                cursor.classList.remove('active');
+            });
+        });
+
+        // GSAP Animations
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Loading Sequence
+        const tlLoad = gsap.timeline();
+
+        tlLoad.to("#loader-text", { opacity: 1, duration: 1, ease: "power4.out" })
+            .to("#loader-bar", { width: "100%", duration: 1.5, ease: "power2.inOut" })
+            .to("#loader", { y: "-100%", duration: 1, ease: "power4.inOut", delay: 0.2 })
+            .to("#main-content", { opacity: 1, duration: 0.5 }, "-=0.5")
+            .to(".hero-text", { y: 0, opacity: 1, duration: 1.2, ease: "power4.out", stagger: 0.2 }, "-=0.2")
+            .to(".hero-can", { scale: 1, opacity: 1, duration: 1.5, ease: "elastic.out(1, 0.7)" }, "-=1")
+            .to(".hero-scroll", { opacity: 1, duration: 1 }, "-=0.5");
+
+        // Scroll Animations
+
+        // Hero Can Parallax
+        gsap.to(".hero-can", {
+            yPercent: 30,
+            ease: "none",
+            scrollTrigger: {
+                trigger: ".hero-can",
+                start: "top center",
+                end: "bottom top",
+                scrub: true
+            }
+        });
+
+        // Monster Section
+        gsap.to(".monster-bg", {
+            yPercent: 20,
+            ease: "none",
+            scrollTrigger: {
+                trigger: ".monster-bg",
+                start: "top bottom",
+                end: "bottom top",
+                scrub: true
+            }
+        });
+
+        gsap.to(".monster-text", {
+            opacity: 1,
+            y: -50,
+            duration: 1,
+            scrollTrigger: {
+                trigger: ".monster-text",
+                start: "top 80%",
+            }
+        });
+
+        gsap.to(".monster-desc", {
+            opacity: 1,
+            y: -30,
+            duration: 1,
+            delay: 0.2,
+            scrollTrigger: {
+                trigger: ".monster-text",
+                start: "top 80%",
+            }
+        });
+
+        // Urban Section Parallax
+        gsap.to(".urban-bg", {
+            scale: 1,
+            yPercent: 10,
+            ease: "none",
+            scrollTrigger: {
+                trigger: ".urban-bg",
+                start: "top bottom",
+                end: "bottom top",
+                scrub: true
+            }
+        });
+
+        gsap.to(".urban-text", {
+            y: 0,
+            opacity: 1,
+            ease: "power4.out",
+            scrollTrigger: {
+                trigger: ".urban-text",
+                start: "top 90%",
+                end: "top 40%",
+                scrub: 1
+            }
+        });
+
+        // CTA Animation
+        gsap.from(".cta-elem", {
+            y: 50,
+            opacity: 0,
+            duration: 1,
+            stagger: 0.2,
+            ease: "power4.out",
+            scrollTrigger: {
+                trigger: ".cta-elem",
+                start: "top 85%",
+            }
+        });
+
+    </script>
+</body>
+
+</html>

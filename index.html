@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>MONSTER ENERGY - UNLEASH THE BEAST</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;500;700;800&family=Space+Grotesk:wght@300;400;600;700&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+    <!-- GSAP & ScrollTrigger -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <!-- Lenis Smooth Scroll -->
+    <script src="https://unpkg.com/lenis@1.1.9/dist/lenis.min.js"></script>
+
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "monster-green": "#00ff3b",
+                        "monster-green-dark": "#00a827",
+                        "monster-pink": "#ff2a6d",
+                        "surface-tint": "#c6c6c7",
+                        "inverse-surface": "#e2e2e2",
+                        "background": "#08090a",
+                        "surface": "#101214",
+                        "surface-container": "#181a1d",
+                        "surface-container-high": "#22252a",
+                        "primary": "#ffffff",
+                        "secondary": "#c9c6c5",
+                        "outline-subtle": "rgba(255, 255, 255, 0.08)",
+                        "monster-glow": "rgba(0, 255, 59, 0.35)"
+                    },
+                    fontFamily: {
+                        "display": ["Bebas Neue", "sans-serif"],
+                        "body": ["Space Grotesk", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --green-glow: #00ff3b;
+            --pink-glow: #ff2a6d;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        html.lenis,
+        html.lenis body {
+            height: auto;
+        }
+
+        .lenis.lenis-smooth {
+            scroll-behavior: auto !important;
+        }
+
+        .lenis.lenis-smooth [data-lenis-prevent] {
+            overscroll-behavior: contain;
+        }
+
+        body {
+            background-color: #08090a;
+            color: #ffffff;
+            overflow-x: hidden;
+            font-family: 'Space Grotesk', sans-serif;
+            cursor: default;
+        }
+
+        /* Custom Interactive Cursor */
+        @media (pointer: fine) {
+            body {
+                cursor: none;
+            }
+
+            .cursor-dot {
+                width: 10px;
+                height: 10px;
+                background: #00ff3b;
+                border-radius: 50%;
+                position: fixed;
+                pointer-events: none;
+                z-index: 99999;
+                transform: translate(-50%, -50%);
+                transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                    height 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                    background-color 0.3s,
+                    border 0.3s,
+                    box-shadow 0.3s;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                box-shadow: 0 0 15px rgba(0, 255, 59, 0.8);
+            }
+
+            .cursor-dot.active {
+                width: 70px;
+                height: 70px;
+                background: rgba(0, 255, 59, 0.12);
+                backdrop-filter: blur(8px);
+                border: 1.5px solid rgba(0, 255, 59, 0.7);
+                box-shadow: 0 0 25px rgba(0, 255, 59, 0.4);
+            }
+
+            .cursor-text {
+                display: none;
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 10px;
+                font-weight: 700;
+                color: #00ff3b;
+                letter-spacing: 1.5px;
+                text-transform: uppercase;
+            }
+
+            .cursor-dot.active .cursor-text {
+                display: block;
+            }
+        }
+
+        @media (pointer: coarse) {
+            .cursor-dot {
+                display: none !important;
+            }
+        }
+
+        /* Preloader Screen */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: #050607;
+            z-index: 99990;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .loader-glitch {
+            text-shadow: 0 0 20px rgba(0, 255, 59, 0.8), 2px 2px 0px rgba(255, 42, 109, 0.7);
+        }
+
+        /* Canvas Fullscreen Viewport */
+        .canvas-container {
+            position: sticky;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #000;
+        }
+
+        #hero-canvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            filter: contrast(108%) brightness(102%);
+        }
+
+        /* Cinematic Scanline & Grain Overlay */
+        .vignette-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(circle at center, transparent 35%, rgba(0, 0, 0, 0.65) 90%),
+                linear-gradient(to bottom, rgba(8, 9, 10, 0.7) 0%, transparent 15%, transparent 85%, #08090a 100%);
+            z-index: 5;
+        }
+
+        .scanlines {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+            opacity: 0.35;
+            z-index: 6;
+        }
+
+        /* Neon Glow Effects */
+        .glow-green {
+            text-shadow: 0 0 25px rgba(0, 255, 59, 0.6), 0 0 50px rgba(0, 255, 59, 0.3);
+        }
+
+        .glow-box-green {
+            box-shadow: 0 0 30px rgba(0, 255, 59, 0.25), inset 0 0 15px rgba(0, 255, 59, 0.1);
+        }
+
+        .glow-pink {
+            text-shadow: 0 0 25px rgba(255, 42, 109, 0.6), 0 0 50px rgba(255, 42, 109, 0.3);
+        }
+
+        /* HUD & Cyberpunk Accents */
+        .hud-border {
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            position: relative;
+        }
+
+        .hud-border::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: -1px;
+            width: 8px;
+            height: 8px;
+            border-top: 2px solid #00ff3b;
+            border-left: 2px solid #00ff3b;
+        }
+
+        .hud-border::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            right: -1px;
+            width: 8px;
+            height: 8px;
+            border-bottom: 2px solid #00ff3b;
+            border-right: 2px solid #00ff3b;
+        }
+
+        /* Video / Scrub Controller Widget */
+        .control-pill {
+            background: rgba(16, 18, 20, 0.75);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .control-pill:hover {
+            border-color: rgba(0, 255, 59, 0.5);
+            box-shadow: 0 0 20px rgba(0, 255, 59, 0.2);
+        }
+
+        /* Interactive Sound Waves */
+        .sound-bar {
+            width: 2px;
+            background: #00ff3b;
+            border-radius: 2px;
+            animation: soundWave 1.2s ease-in-out infinite alternate;
+        }
+
+        .sound-bar:nth-child(1) {
+            height: 12px;
+            animation-delay: 0.1s;
+        }
+
+        .sound-bar:nth-child(2) {
+            height: 20px;
+            animation-delay: 0.3s;
+        }
+
+        .sound-bar:nth-child(3) {
+            height: 8px;
+            animation-delay: 0.5s;
+        }
+
+        .sound-bar:nth-child(4) {
+            height: 16px;
+            animation-delay: 0.2s;
+        }
+
+        .sound-bar.paused {
+            animation-play-state: paused;
+            height: 3px !important;
+            background: #666;
+        }
+
+        @keyframes soundWave {
+            0% {
+                height: 4px;
+            }
+
+            100% {
+                height: 22px;
+            }
+        }
+
+        /* High-tech button */
+        .btn-monster {
+            position: relative;
+            background: #ffffff;
+            color: #000000;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.25rem;
+            letter-spacing: 0.12em;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .btn-monster::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: #00ff3b;
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 0;
+        }
+
+        .btn-monster:hover::before {
+            transform: scaleX(1);
+            transform-origin: left;
+        }
+
+        .btn-monster:hover {
+            color: #000000;
+            box-shadow: 0 0 30px rgba(0, 255, 59, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .btn-monster span {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Secondary Outline Button */
+        .btn-outline-monster {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-family: 'Bebas Neue', sans-serif;
+            letter-spacing: 0.12em;
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline-monster:hover {
+            border-color: #00ff3b;
+            color: #00ff3b;
+            background: rgba(0, 255, 59, 0.08);
+            box-shadow: 0 0 20px rgba(0, 255, 59, 0.25);
+            transform: translateY(-2px);
+        }
+
+        /* Glass Cards */
+        .glass-card {
+            background: rgba(18, 20, 22, 0.65);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.4s ease;
+        }
+
+        .glass-card:hover {
+            border-color: rgba(0, 255, 59, 0.4);
+            transform: translateY(-6px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 30px rgba(0, 255, 59, 0.15);
+        }
+    </style>
+</head>
+
+<body class="antialiased">
+
+    <!-- Interactive Custom Cursor -->
+    <div class="cursor-dot" id="cursor">
+        <span class="cursor-text" id="cursor-text">EXPLORE</span>
+    </div>
+
+    <!-- Preloader with Real-time Frame Loading Counter -->
+    <div id="loader">
+        <div class="flex items-center gap-3 mb-6">
+            <span class="text-monster-green font-mono font-bold tracking-widest text-sm">[ INITIALIZING ENGINE ]</span>
+        </div>
+        <h1 class="font-display text-7xl md:text-9xl tracking-[0.25em] loader-glitch text-white font-bold"
+            id="loader-title">
+            MONSTER
+        </h1>
+        <p class="font-mono text-xs uppercase tracking-[0.3em] text-neutral-400 mt-2 mb-8">
+            SYNCHRONIZING 240 HIGH-FIDELITY FLUID FRAMES
+        </p>
+
+        <!-- Progress Bar Container -->
+        <div
+            class="w-64 md:w-96 h-1.5 bg-neutral-900 border border-neutral-800 rounded-full overflow-hidden relative mb-4">
+            <div class="absolute inset-y-0 left-0 bg-gradient-to-r from-monster-green via-emerald-400 to-monster-green w-0 transition-all duration-75"
+                id="loader-bar"></div>
+        </div>
+
+        <!-- Percentage & Status Info -->
+        <div class="flex justify-between w-64 md:w-96 font-mono text-xs text-neutral-400">
+            <span id="loader-status">BUFFERING ASSETS...</span>
+            <span class="text-monster-green font-bold" id="loader-percent">0%</span>
+        </div>
+    </div>
+
+    <!-- Navigation Header -->
+    <header
+        class="fixed top-0 left-0 w-full z-50 transition-all duration-500 backdrop-blur-xl bg-background/70 border-b border-white/10"
+        id="main-nav">
+        <div class="max-w-7xl mx-auto px-6 md:px-12 py-4 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <a href="#" class="flex items-center gap-3 group cursor-hover" data-cursor="ENERGY">
+                <div
+                    class="w-8 h-8 rounded bg-monster-green flex items-center justify-center font-display text-black text-2xl font-black shadow-[0_0_15px_#00ff3b]">
+                    M
+                </div>
+                <div class="flex flex-col">
+                    <span
+                        class="font-display text-2xl tracking-[0.15em] text-white group-hover:text-monster-green transition-colors leading-none">
+                        MONSTER
+                    </span>
+                    <span class="font-mono text-[9px] tracking-[0.3em] text-neutral-400 uppercase leading-tight">
+                        UNLEASH THE BEAST
+                    </span>
+                </div>
+            </a>
+
+            <!-- Desktop Navigation Links -->
+            <nav class="hidden lg:flex items-center gap-8 font-body text-sm uppercase tracking-widest text-neutral-300">
+                <a href="#hero-section"
+                    class="text-monster-green font-bold border-b border-monster-green pb-0.5 cursor-hover"
+                    data-cursor="ORIGIN">Experience</a>
+                <a href="#formula-section" class="hover:text-monster-green transition-colors cursor-hover"
+                    data-cursor="FORMULA">The Matrix</a>
+                <a href="#lineup-section" class="hover:text-monster-green transition-colors cursor-hover"
+                    data-cursor="VESSELS">Lineup</a>
+                <a href="#urban-section" class="hover:text-monster-green transition-colors cursor-hover"
+                    data-cursor="CULTURE">Movement</a>
+                <a href="#intel-section" class="hover:text-monster-green transition-colors cursor-hover"
+                    data-cursor="SPECS">Intel</a>
+            </nav>
+
+            <!-- Action Controls -->
+            <div class="flex items-center gap-4">
+                <!-- Sound Toggle Widget -->
+                <button id="sound-btn"
+                    class="control-pill px-3.5 py-2 rounded-full flex items-center gap-2.5 cursor-hover text-xs font-mono text-neutral-300 hover:text-white"
+                    data-cursor="AUDIO" title="Toggle Cinematic Audio">
+                    <div class="flex items-end gap-[3px] h-4" id="sound-visualizer">
+                        <div class="sound-bar paused"></div>
+                        <div class="sound-bar paused"></div>
+                        <div class="sound-bar paused"></div>
+                        <div class="sound-bar paused"></div>
+                    </div>
+                    <span id="sound-label" class="hidden sm:inline text-[11px] font-mono tracking-wider">AUDIO
+                        OFF</span>
+                </button>
+
+                <!-- Order CTA Button -->
+                <a href="#order-section" class="btn-monster px-6 py-2.5 rounded cursor-hover" data-cursor="CLAIM">
+                    <span>SECURE CAN</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main id="main-app" class="relative opacity-0">
+
+        <!-- ========================================================================= -->
+        <!-- ULTRA-SMOOTH SCROLL-DRIVEN VIDEO HERO SECTION (240 FRAMES HIGH-FPS CANVAS) -->
+        <!-- ========================================================================= -->
+        <section id="hero-section" class="relative w-full" style="height: 480vh;">
+
+            <!-- Sticky Viewport Wrapper -->
+            <div class="canvas-container">
+
+                <!-- The Core HTML5 Video Frame Rendering Canvas -->
+                <canvas id="hero-canvas"></canvas>
+
+                <!-- Ambient Vignette & Scanline Textures -->
+                <div class="vignette-overlay"></div>
+                <div class="scanlines"></div>
+
+                <!-- Floating Futuristic HUD Elements (Top Left & Top Right) -->
+                <div class="absolute top-24 left-6 md:left-12 z-20 pointer-events-none hidden md:block">
+                    <div
+                        class="flex items-center gap-2 font-mono text-[11px] text-monster-green tracking-widest uppercase mb-1">
+                        <span class="w-2 h-2 rounded-full bg-monster-green animate-ping"></span>
+                        <span>HYPER-FLUID RENDERING ENGINE</span>
+                    </div>
+                    <div class="font-mono text-[10px] text-neutral-500 tracking-wider">
+                        STATUS: ACTIVE // 60 FPS LERP SYNCHRONIZED
+                    </div>
+                </div>
+
+                <div class="absolute top-24 right-6 md:right-12 z-20 pointer-events-none text-right hidden md:block">
+                    <div class="font-mono text-[11px] text-white tracking-widest uppercase mb-1" id="frame-counter">
+                        FRAME: <span class="text-monster-green font-bold">001</span> / 240
+                    </div>
+                    <div class="font-mono text-[10px] text-neutral-500 tracking-wider">
+                        ASPECT: 16:9 RAW 4K MATRIX
+                    </div>
+                </div>
+
+                <!-- ========================================================== -->
+                <!-- STORY STAGE 1 (0% - 25% Scroll): The Spark & Awakening    -->
+                <!-- ========================================================== -->
+                <div id="stage-1"
+                    class="absolute inset-0 z-20 flex flex-col items-center justify-center text-center px-6 pointer-events-none">
+                    <div
+                        class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-surface-container/80 border border-white/10 backdrop-blur-md mb-6 shadow-[0_0_20px_rgba(0,0,0,0.8)]">
+                        <span class="w-2 h-2 rounded-full bg-monster-green"></span>
+                        <span class="font-mono text-xs text-neutral-300 tracking-widest uppercase">THE NEXT GEN BEVERAGE
+                            REVOLUTION</span>
+                    </div>
+                    <h1
+                        class="font-display text-6xl sm:text-8xl md:text-9xl lg:text-[130px] leading-[0.88] tracking-tighter uppercase font-bold text-white mb-6">
+                        UNLEASH THE <br />
+                        <span
+                            class="text-transparent bg-clip-text bg-gradient-to-r from-monster-green via-emerald-300 to-white glow-green">
+                            MONSTER BEAST
+                        </span>
+                    </h1>
+                    <p class="font-body text-base md:text-xl text-neutral-300 max-w-2xl font-light tracking-wide mb-8">
+                        Experience weapon-grade energy forged from precision science. Scroll to ignite the molecular
+                        fluid cascade.
+                    </p>
+                    <div
+                        class="flex items-center gap-3 text-monster-green font-mono text-xs tracking-widest animate-bounce">
+                        <span class="material-symbols-outlined text-base">arrow_downward</span>
+                        <span>SCROLL TO PLAY VIDEO SEQUENCE</span>
+                        <span class="material-symbols-outlined text-base">arrow_downward</span>
+                    </div>
+                </div>
+
+                <!-- ========================================================== -->
+                <!-- STORY STAGE 2 (28% - 58% Scroll): Dual Liquid Collision  -->
+                <!-- ========================================================== -->
+                <div id="stage-2"
+                    class="absolute inset-0 z-20 flex items-center justify-between px-6 md:px-16 lg:px-24 pointer-events-none opacity-0">
+                    <!-- Left High-Tech Spec Callout -->
+                    <div class="max-w-md pointer-events-auto">
+                        <div class="hud-border p-6 bg-surface/80 backdrop-blur-xl rounded-lg">
+                            <span
+                                class="font-mono text-xs text-monster-green font-bold tracking-widest uppercase block mb-2">
+                                [ ELEMENT 01 // ACID GREEN ]
+                            </span>
+                            <h3 class="font-display text-4xl md:text-5xl text-white uppercase tracking-tight mb-3">
+                                REFINED TAURINE MATRIX
+                            </h3>
+                            <p class="font-body text-sm text-neutral-300 leading-relaxed mb-4">
+                                High-velocity micro-nutrients formulated for immediate cognitive clarity, instant motor
+                                reflex stimulation, and endurance lock.
+                            </p>
+                            <div class="flex items-center gap-4 font-mono text-xs text-neutral-400">
+                                <span class="text-white font-bold">200MG RAW POWER</span>
+                                <span>•</span>
+                                <span class="text-monster-green font-bold">ZERO CRASH</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right High-Tech Spec Callout -->
+                    <div class="max-w-md pointer-events-auto hidden md:block text-right">
+                        <div class="hud-border p-6 bg-surface/80 backdrop-blur-xl rounded-lg">
+                            <span
+                                class="font-mono text-xs text-monster-pink font-bold tracking-widest uppercase block mb-2">
+                                [ ELEMENT 02 // RUBY SURGE ]
+                            </span>
+                            <h3 class="font-display text-4xl md:text-5xl text-white uppercase tracking-tight mb-3">
+                                ELECTROLYTE INFUSION
+                            </h3>
+                            <p class="font-body text-sm text-neutral-300 leading-relaxed mb-4">
+                                Bio-available mineral fusion that supercharges cellular hydration under peak physical
+                                pressure and high-octane performance.
+                            </p>
+                            <div class="flex items-center justify-end gap-4 font-mono text-xs text-neutral-400">
+                                <span class="text-monster-pink font-bold">RAPID HYDRATION</span>
+                                <span>•</span>
+                                <span class="text-white font-bold">100% ABSORPTION</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================================== -->
+                <!-- STORY STAGE 3 (62% - 88% Scroll): Can Reveal & Dominance -->
+                <!-- ========================================================== -->
+                <div id="stage-3"
+                    class="absolute inset-0 z-20 flex flex-col items-center justify-between py-24 px-6 pointer-events-none opacity-0">
+                    <div class="text-center">
+                        <span
+                            class="font-mono text-xs md:text-sm text-monster-green tracking-[0.4em] uppercase block mb-2">
+                            AEROSPACE-GRADE MATTE FINISH
+                        </span>
+                        <h2
+                            class="font-display text-5xl md:text-8xl text-white uppercase tracking-tight glow-green font-bold">
+                            ICONIC CONDENSATION
+                        </h2>
+                    </div>
+
+                    <div class="flex flex-wrap justify-center gap-4 pointer-events-auto">
+                        <div class="control-pill px-5 py-3 rounded-lg flex items-center gap-3">
+                            <span class="material-symbols-outlined text-monster-green">bolt</span>
+                            <div>
+                                <div class="font-mono text-[10px] text-neutral-400">CAFFEINE CONTENT</div>
+                                <div class="font-display text-xl text-white leading-none">200 MG / 16 FL OZ</div>
+                            </div>
+                        </div>
+                        <div class="control-pill px-5 py-3 rounded-lg flex items-center gap-3">
+                            <span class="material-symbols-outlined text-monster-green">water_drop</span>
+                            <div>
+                                <div class="font-mono text-[10px] text-neutral-400">SUGAR PROFILE</div>
+                                <div class="font-display text-xl text-white leading-none">ZERO GRAMS</div>
+                            </div>
+                        </div>
+                        <div class="control-pill px-5 py-3 rounded-lg flex items-center gap-3">
+                            <span class="material-symbols-outlined text-monster-green">speed</span>
+                            <div>
+                                <div class="font-mono text-[10px] text-neutral-400">METABOLIC IGNITION</div>
+                                <div class="font-display text-xl text-white leading-none">&lt; 90 SECONDS</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================================== -->
+                <!-- STORY STAGE 4 (90% - 100% Scroll): Final Climax & CTA Lockup -->
+                <!-- ========================================================== -->
+                <div id="stage-4"
+                    class="absolute inset-0 z-20 flex flex-col items-center justify-center text-center px-6 pointer-events-none opacity-0">
+                    <div class="max-w-3xl pointer-events-auto">
+                        <div
+                            class="inline-block px-4 py-1 rounded bg-monster-green/10 border border-monster-green/30 text-monster-green font-mono text-xs tracking-widest uppercase mb-4">
+                            BATCH #001 PRODUCTION READY
+                        </div>
+                        <h2
+                            class="font-display text-6xl sm:text-8xl md:text-9xl text-white uppercase tracking-tight leading-[0.9] mb-6">
+                            THE VESSEL IS <br />
+                            <span class="text-monster-green glow-green">UNLEASHED</span>
+                        </h2>
+                        <p class="font-body text-base md:text-lg text-neutral-300 max-w-xl mx-auto mb-8 font-light">
+                            Feel the adrenaline rush in every cold drop. Available now in premium carbonized 16oz
+                            vessels worldwide.
+                        </p>
+                        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                            <a href="#order-section"
+                                class="btn-monster px-10 py-4 rounded w-full sm:w-auto cursor-hover"
+                                data-cursor="ORDER">
+                                <span>ORDER PACK OF 12</span>
+                            </a>
+                            <a href="#formula-section"
+                                class="btn-outline-monster px-8 py-4 rounded text-white w-full sm:w-auto cursor-hover"
+                                data-cursor="EXPLORE">
+                                <span>INSPECT INGREDIENTS</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================================== -->
+                <!-- Interactive Floating Video Playback & Scrubbing Controller -->
+                <!-- ========================================================== -->
+                <div class="absolute bottom-6 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-xl">
+                    <div
+                        class="control-pill px-4 py-2.5 rounded-full flex items-center justify-between gap-3 shadow-[0_10px_30px_rgba(0,0,0,0.8)]">
+                        <!-- Play/Pause Autopilot Animation Toggle -->
+                        <button id="video-autoplay-btn"
+                            class="flex items-center gap-2 text-xs font-mono font-bold text-monster-green hover:text-white transition-colors cursor-hover px-2 py-1 rounded bg-monster-green/10 border border-monster-green/30"
+                            data-cursor="AUTOPLAY" title="Auto-scroll through the entire video">
+                            <span class="material-symbols-outlined text-base" id="autoplay-icon">play_arrow</span>
+                            <span id="autoplay-text" class="hidden sm:inline">AUTOPLAY</span>
+                        </button>
+
+                        <!-- Timeline Scrubber Bar -->
+                        <div class="flex-1 flex items-center gap-2 cursor-pointer group" id="timeline-scrubber">
+                            <span class="font-mono text-[10px] text-neutral-400" id="scrubber-current">0.0s</span>
+                            <div
+                                class="flex-1 h-1.5 bg-neutral-800 rounded-full relative overflow-hidden group-hover:h-2 transition-all">
+                                <div class="absolute inset-y-0 left-0 bg-monster-green w-0 transition-none"
+                                    id="timeline-fill"></div>
+                            </div>
+                            <span class="font-mono text-[10px] text-neutral-400">8.0s</span>
+                        </div>
+
+                        <!-- Reset / Jump to Top -->
+                        <button id="reset-scroll-btn"
+                            class="text-neutral-400 hover:text-monster-green transition-colors cursor-hover p-1"
+                            data-cursor="RESET" title="Jump to start">
+                            <span class="material-symbols-outlined text-lg">replay</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ========================================================================= -->
+        <!-- SECTION 2: MEET THE MONSTER / FORMULA MATRIX                             -->
+        <!-- ========================================================================= -->
+        <section id="formula-section"
+            class="relative py-32 px-6 md:px-12 bg-background border-t border-white/5 overflow-hidden">
+            <!-- Background Ambient Glow -->
+            <div
+                class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-monster-green/5 rounded-full blur-[140px] pointer-events-none">
+            </div>
+
+            <div class="max-w-7xl mx-auto relative z-10">
+
+                <div class="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
+                    <div>
+                        <div
+                            class="flex items-center gap-2 font-mono text-xs text-monster-green tracking-widest uppercase mb-3">
+                            <span class="w-2 h-2 bg-monster-green"></span>
+                            <span>FORMULA ARCHITECTURE</span>
+                        </div>
+                        <h2 class="font-display text-5xl md:text-8xl text-white uppercase tracking-tight font-bold">
+                            ENGINEERED FOR <br /><span
+                                class="text-transparent bg-clip-text bg-gradient-to-r from-monster-green to-emerald-200">MAXIMUM
+                                VELOCITY</span>
+                        </h2>
+                    </div>
+                    <p class="font-body text-base text-neutral-400 max-w-md">
+                        Zero compromises. No artificial sugar crashes. Pure synthetic taurine paired with weaponized
+                        B-Complex vitamins.
+                    </p>
+                </div>
+
+                <!-- 3-Column Feature Matrix Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+                    <!-- Card 1 -->
+                    <div class="glass-card p-8 rounded-xl relative overflow-hidden group cursor-hover"
+                        data-cursor="ENERGY">
+                        <div
+                            class="w-12 h-12 rounded-lg bg-monster-green/10 border border-monster-green/30 flex items-center justify-center text-monster-green mb-6 group-hover:scale-110 transition-transform">
+                            <span class="material-symbols-outlined text-2xl">flash_on</span>
+                        </div>
+                        <span class="font-mono text-xs text-neutral-400 uppercase tracking-widest block mb-2">METABOLIC
+                            DRIVE</span>
+                        <h3 class="font-display text-3xl text-white uppercase mb-3">200MG PURE ANHYDROUS</h3>
+                        <p class="font-body text-sm text-neutral-400 leading-relaxed">
+                            Ultra-purified crystalline caffeine molecules engineered to cross the blood-brain barrier in
+                            under 90 seconds for instant cognitive overclocking.
+                        </p>
+                        <div
+                            class="mt-6 pt-4 border-t border-white/5 flex items-center justify-between font-mono text-xs text-monster-green">
+                            <span>POTENCY: LEVEL 9</span>
+                            <span>PEAK: 4.5 HRS</span>
+                        </div>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div class="glass-card p-8 rounded-xl relative overflow-hidden group cursor-hover"
+                        data-cursor="FOCUS">
+                        <div
+                            class="w-12 h-12 rounded-lg bg-emerald-400/10 border border-emerald-400/30 flex items-center justify-center text-emerald-400 mb-6 group-hover:scale-110 transition-transform">
+                            <span class="material-symbols-outlined text-2xl">neurology</span>
+                        </div>
+                        <span class="font-mono text-xs text-neutral-400 uppercase tracking-widest block mb-2">NEURAL
+                            FOCUS</span>
+                        <h3 class="font-display text-3xl text-white uppercase mb-3">L-CARNITINE + TAURINE</h3>
+                        <p class="font-body text-sm text-neutral-400 leading-relaxed">
+                            Synergistic amino-compound blend that optimizes mitochondria cellular respiration,
+                            neutralizing mental fatigue and brain fog under extreme stress.
+                        </p>
+                        <div
+                            class="mt-6 pt-4 border-t border-white/5 flex items-center justify-between font-mono text-xs text-emerald-400">
+                            <span>NEURAL SYNERGY: 99.4%</span>
+                            <span>BIOAVAILABILITY</span>
+                        </div>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div class="glass-card p-8 rounded-xl relative overflow-hidden group cursor-hover"
+                        data-cursor="PURITY">
+                        <div
+                            class="w-12 h-12 rounded-lg bg-monster-pink/10 border border-monster-pink/30 flex items-center justify-center text-monster-pink mb-6 group-hover:scale-110 transition-transform">
+                            <span class="material-symbols-outlined text-2xl">verified</span>
+                        </div>
+                        <span class="font-mono text-xs text-neutral-400 uppercase tracking-widest block mb-2">ZERO
+                            CALORIE</span>
+                        <h3 class="font-display text-3xl text-white uppercase mb-3">CLEAN RECEPTOR PROFILE</h3>
+                        <p class="font-body text-sm text-neutral-400 leading-relaxed">
+                            Formulated with 0g cane sugar and 0 carbs. Experience sustained peak heart-rate performance
+                            with zero insulin spikes or lethargic crashes.
+                        </p>
+                        <div
+                            class="mt-6 pt-4 border-t border-white/5 flex items-center justify-between font-mono text-xs text-monster-pink">
+                            <span>GLYCEMIC INDEX: 0</span>
+                            <span>100% REFINED</span>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ========================================================================= -->
+        <!-- SECTION 3: THE MONSTER FLAVOR VAULT (VESSELS LINEUP)                      -->
+        <!-- ========================================================================= -->
+        <section id="lineup-section" class="relative py-32 px-6 md:px-12 bg-surface border-t border-white/5">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center max-w-2xl mx-auto mb-20">
+                    <span class="font-mono text-xs text-monster-green tracking-[0.3em] uppercase block mb-3">
+                        [ VESSEL LINEUP // 2026 ARCHIVE ]
+                    </span>
+                    <h2 class="font-display text-5xl md:text-8xl text-white uppercase tracking-tight font-bold">
+                        SELECT YOUR <span class="text-monster-green glow-green">WEAPON</span>
+                    </h2>
+                </div>
+
+                <!-- Product Showcase Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+
+                    <!-- Vessel 1: Original Green Beast -->
+                    <div class="glass-card rounded-2xl p-6 flex flex-col justify-between group cursor-hover"
+                        data-cursor="ORIGINAL">
+                        <div>
+                            <div
+                                class="h-64 relative flex items-center justify-center overflow-hidden rounded-xl bg-black/40 mb-6">
+                                <div
+                                    class="absolute inset-0 bg-radial from-monster-green/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                                </div>
+                                <img src="frames/ezgif-frame-220.jpg" alt="Monster Original"
+                                    class="h-56 object-contain filter drop-shadow-[0_10px_20px_rgba(0,0,0,0.8)] group-hover:scale-110 transition-transform duration-500">
+                                <span
+                                    class="absolute top-3 right-3 font-mono text-[10px] bg-monster-green/20 text-monster-green border border-monster-green/40 px-2 py-0.5 rounded uppercase">
+                                    THE ICONIC
+                                </span>
+                            </div>
+                            <h3 class="font-display text-4xl text-white uppercase mb-1">ORIGINAL CLAW</h3>
+                            <p class="font-mono text-xs text-monster-green mb-4">CITRUS + TAURINE REVOLUTION</p>
+                            <p class="font-body text-xs text-neutral-400 leading-relaxed mb-6">
+                                The legendary formulation that started the movement. Crisp, smooth, and aggressively
+                                invigorating.
+                            </p>
+                        </div>
+                        <button
+                            class="btn-outline-monster w-full py-3 rounded text-white flex items-center justify-center gap-2 font-display text-lg">
+                            <span>SELECT CAN</span>
+                            <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                        </button>
+                    </div>
+
+                    <!-- Vessel 2: Ultra Zero Sugar -->
+                    <div class="glass-card rounded-2xl p-6 flex flex-col justify-between group cursor-hover"
+                        data-cursor="ZERO">
+                        <div>
+                            <div
+                                class="h-64 relative flex items-center justify-center overflow-hidden rounded-xl bg-black/40 mb-6">
+                                <div
+                                    class="absolute inset-0 bg-radial from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                                </div>
+                                <img src="frames/ezgif-frame-140.jpg" alt="Monster Ultra White"
+                                    class="h-56 object-contain filter drop-shadow-[0_10px_20px_rgba(0,0,0,0.8)] group-hover:scale-110 transition-transform duration-500">
+                                <span
+                                    class="absolute top-3 right-3 font-mono text-[10px] bg-white/20 text-white border border-white/40 px-2 py-0.5 rounded uppercase">
+                                    ZERO SUGAR
+                                </span>
+                            </div>
+                            <h3 class="font-display text-4xl text-white uppercase mb-1">ULTRA PARADISE</h3>
+                            <p class="font-mono text-xs text-neutral-300 mb-4">CRISP TROPICAL CYBERNETIC</p>
+                            <p class="font-body text-xs text-neutral-400 leading-relaxed mb-6">
+                                Lighter, less sweet, zero calories, zero sugar, but with a full load of our signature
+                                Monster energy blend.
+                            </p>
+                        </div>
+                        <button
+                            class="btn-outline-monster w-full py-3 rounded text-white flex items-center justify-center gap-2 font-display text-lg">
+                            <span>SELECT CAN</span>
+                            <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                        </button>
+                    </div>
+
+                    <!-- Vessel 3: Pipeline Punch -->
+                    <div class="glass-card rounded-2xl p-6 flex flex-col justify-between group cursor-hover"
+                        data-cursor="PUNCH">
+                        <div>
+                            <div
+                                class="h-64 relative flex items-center justify-center overflow-hidden rounded-xl bg-black/40 mb-6">
+                                <div
+                                    class="absolute inset-0 bg-radial from-monster-pink/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                                </div>
+                                <img src="frames/ezgif-frame-080.jpg" alt="Monster Pacific Punch"
+                                    class="h-56 object-contain filter drop-shadow-[0_10px_20px_rgba(0,0,0,0.8)] group-hover:scale-110 transition-transform duration-500">
+                                <span
+                                    class="absolute top-3 right-3 font-mono text-[10px] bg-monster-pink/20 text-monster-pink border border-monster-pink/40 px-2 py-0.5 rounded uppercase">
+                                    FEROCIOUS JUICE
+                                </span>
+                            </div>
+                            <h3 class="font-display text-4xl text-white uppercase mb-1">PIPELINE PUNCH</h3>
+                            <p class="font-mono text-xs text-monster-pink mb-4">PASSION FRUIT + GUAVA SURGE</p>
+                            <p class="font-body text-xs text-neutral-400 leading-relaxed mb-6">
+                                The perfect blend of Hawaii's most delicious flavors combined with our high-octane
+                                energy matrix.
+                            </p>
+                        </div>
+                        <button
+                            class="btn-outline-monster w-full py-3 rounded text-white flex items-center justify-center gap-2 font-display text-lg">
+                            <span>SELECT CAN</span>
+                            <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================================= -->
+        <!-- SECTION 4: URBAN MOVEMENT / CULTURE                                      -->
+        <!-- ========================================================================= -->
+        <section id="urban-section" class="relative py-32 px-6 md:px-12 bg-black overflow-hidden flex items-center">
+            <div
+                class="absolute inset-0 opacity-20 bg-[radial-gradient(#00ff3b_1px,transparent_1px)] [background-size:24px_24px]">
+            </div>
+
+            <div class="max-w-7xl mx-auto relative z-10 w-full">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                    <div>
+                        <div
+                            class="inline-flex items-center gap-2 font-mono text-xs text-monster-green tracking-widest uppercase mb-4">
+                            <span>// THE CULTURAL IMPACT</span>
+                        </div>
+                        <h2
+                            class="font-display text-6xl sm:text-8xl text-white uppercase tracking-tight font-bold mb-6 leading-none">
+                            STAY HUNGRY. <br />
+                            <span class="text-monster-green glow-green">NEVER RETREAT.</span>
+                        </h2>
+                        <p class="font-body text-base text-neutral-300 mb-8 leading-relaxed">
+                            From underground motorsport tracks to high-stakes esports arenas and extreme action sports,
+                            Monster fuels the creators, competitors, and rebels rewriting the rules.
+                        </p>
+
+                        <div class="grid grid-cols-3 gap-6 font-mono text-center">
+                            <div class="p-4 bg-surface rounded-lg border border-white/10">
+                                <div class="font-display text-4xl text-monster-green font-bold">140+</div>
+                                <div class="text-[10px] text-neutral-400 uppercase mt-1">GLOBAL ATHLETES</div>
+                            </div>
+                            <div class="p-4 bg-surface rounded-lg border border-white/10">
+                                <div class="font-display text-4xl text-white font-bold">50M+</div>
+                                <div class="text-[10px] text-neutral-400 uppercase mt-1">COMMUNITY</div>
+                            </div>
+                            <div class="p-4 bg-surface rounded-lg border border-white/10">
+                                <div class="font-display text-4xl text-monster-green font-bold">100%</div>
+                                <div class="text-[10px] text-neutral-400 uppercase mt-1">ADRENALINE</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="relative">
+                        <div class="aspect-video rounded-2xl overflow-hidden border border-white/15 relative group">
+                            <img src="frames/ezgif-frame-240.jpg" alt="Monster High Speed Movement"
+                                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                            <div
+                                class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-8">
+                                <div>
+                                    <span class="font-mono text-xs text-monster-green font-bold uppercase">CINEMATIC
+                                        FRAME MATRIX</span>
+                                    <h4 class="font-display text-2xl text-white uppercase">CAPTURED AT 240 FPS ULTRA
+                                        HIGH-SPEED</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================================= -->
+        <!-- SECTION 5: FINAL SECURE ORDER / CALL TO ACTION                           -->
+        <!-- ========================================================================= -->
+        <section id="order-section"
+            class="relative py-36 px-6 md:px-12 bg-surface-container border-t border-white/10 text-center">
+            <div class="max-w-4xl mx-auto relative z-10">
+                <span class="font-mono text-xs text-monster-green tracking-[0.4em] uppercase block mb-4">
+                    [ LIMITED EDITION ARCHIVE DROP ]
+                </span>
+                <h2
+                    class="font-display text-6xl sm:text-8xl md:text-9xl text-white uppercase tracking-tight font-bold mb-8">
+                    READY TO <span class="text-monster-green glow-green">UNLEASH?</span>
+                </h2>
+                <p class="font-body text-lg text-neutral-300 max-w-xl mx-auto mb-10 font-light">
+                    Claim your 12-pack collector crate with temperature-locked cryogenic packaging and exclusive access
+                    to Monster underground events.
+                </p>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-5">
+                    <button class="btn-monster px-12 py-5 rounded text-black text-xl cursor-hover w-full sm:w-auto"
+                        data-cursor="SECURE">
+                        <span>SECURE CRATE // $29.99</span>
+                    </button>
+                    <button
+                        class="btn-outline-monster px-10 py-5 rounded text-white text-xl cursor-hover w-full sm:w-auto"
+                        data-cursor="LOCATOR">
+                        <span>FIND IN STORES NEAR YOU</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer
+        class="bg-black border-t border-white/10 py-16 px-6 md:px-12 relative z-10 font-mono text-xs text-neutral-400">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
+            <div class="flex items-center gap-3">
+                <div
+                    class="w-6 h-6 rounded bg-monster-green flex items-center justify-center font-display text-black text-base font-black">
+                    M
+                </div>
+                <span class="font-display text-xl text-white tracking-widest uppercase">MONSTER ENERGY</span>
+                <span class="text-neutral-600">|</span>
+                <span>© 2026 MONSTER ENERGY COMPANY. ALL RIGHTS RESERVED.</span>
+            </div>
+            <div class="flex flex-wrap gap-6 text-neutral-300">
+                <a href="#" class="hover:text-monster-green transition-colors uppercase">Instagram</a>
+                <a href="#" class="hover:text-monster-green transition-colors uppercase">YouTube</a>
+                <a href="#" class="hover:text-monster-green transition-colors uppercase">TikTok</a>
+                <a href="#" class="hover:text-monster-green transition-colors uppercase">Privacy</a>
+                <a href="#" class="hover:text-monster-green transition-colors uppercase">Terms</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========================================================================= -->
+    <!-- CORE JAVASCRIPT: FRAME SEQUENCER, PRELOADER, AUDIO SYNTH & SCROLL ENGINE -->
+    <!-- ========================================================================= -->
+    <script>
+            (function () {
+                // Configuration Constants
+                const TOTAL_FRAMES = 240;
+                const FRAME_PATH = (index) => `frames/ezgif-frame-${String(index).padStart(3, '0')}.jpg`;
+
+                // DOM Elements
+                const canvas = document.getElementById('hero-canvas');
+                const ctx = canvas.getContext('2d', { alpha: false });
+                const loader = document.getElementById('loader');
+                const loaderBar = document.getElementById('loader-bar');
+                const loaderPercent = document.getElementById('loader-percent');
+                const loaderStatus = document.getElementById('loader-status');
+                const mainApp = document.getElementById('main-app');
+                const frameCounter = document.getElementById('frame-counter');
+                const timelineFill = document.getElementById('timeline-fill');
+                const scrubberCurrent = document.getElementById('scrubber-current');
+                const videoAutoplayBtn = document.getElementById('video-autoplay-btn');
+                const autoplayIcon = document.getElementById('autoplay-icon');
+                const autoplayText = document.getElementById('autoplay-text');
+                const resetScrollBtn = document.getElementById('reset-scroll-btn');
+                const timelineScrubber = document.getElementById('timeline-scrubber');
+
+                // Preloaded Image Array in Memory
+                const frameImages = new Array(TOTAL_FRAMES);
+                let loadedCount = 0;
+                let currentFrameIndex = 0;
+                let isAutoplaying = false;
+                let autoplayTween = null;
+
+                // Initialize Lenis Smooth Scroll
+                const lenis = new Lenis({
+                    duration: 1.2,
+                    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+                    direction: 'vertical',
+                    gestureDirection: 'vertical',
+                    smooth: true,
+                    mouseMultiplier: 1,
+                    smoothTouch: false,
+                    touchMultiplier: 2,
+                    infinite: false,
+                });
+
+                function raf(time) {
+                    lenis.raf(time);
+                    requestAnimationFrame(raf);
+                }
+                requestAnimationFrame(raf);
+
+                // Connect GSAP ScrollTrigger with Lenis
+                gsap.registerPlugin(ScrollTrigger);
+                lenis.on('scroll', ScrollTrigger.update);
+                gsap.ticker.add((time) => {
+                    lenis.raf(time * 1000);
+                });
+                gsap.ticker.lagSmoothing(0);
+
+                // Responsive Canvas Sizing with Retina / High-DPI Support
+                function resizeCanvas() {
+                    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                    canvas.width = window.innerWidth * dpr;
+                    canvas.height = window.innerHeight * dpr;
+                    drawFrame(currentFrameIndex);
+                }
+                window.addEventListener('resize', resizeCanvas);
+
+                // High-Performance "object-fit: cover" Canvas Frame Drawing Function
+                function drawFrame(index) {
+                    const img = frameImages[index];
+                    if (!img || !img.complete) return;
+
+                    const cWidth = canvas.width;
+                    const cHeight = canvas.height;
+                    const iWidth = img.naturalWidth || 1280;
+                    const iHeight = img.naturalHeight || 720;
+
+                    // Aspect Ratio Cover Calculation
+                    const hRatio = cWidth / iWidth;
+                    const vRatio = cHeight / iHeight;
+                    const ratio = Math.max(hRatio, vRatio);
+
+                    const drawW = iWidth * ratio;
+                    const drawH = iHeight * ratio;
+                    const drawX = (cWidth - drawW) / 2;
+                    const drawY = (cHeight - drawH) / 2;
+
+                    ctx.drawImage(img, 0, 0, iWidth, iHeight, drawX, drawY, drawW, drawH);
+
+                    // Update UI Metrics
+                    if (frameCounter) {
+                        frameCounter.innerHTML = `FRAME: <span class="text-monster-green font-bold">${String(index + 1).padStart(3, '0')}</span> / ${TOTAL_FRAMES}`;
+                    }
+                    const progress = index / (TOTAL_FRAMES - 1);
+                    if (timelineFill) {
+                        timelineFill.style.width = `${progress * 100}%`;
+                    }
+                    if (scrubberCurrent) {
+                        scrubberCurrent.innerText = `${(progress * 8.0).toFixed(1)}s`;
+                    }
+                }
+
+                // High-Speed Parallel Image Preloading Pipeline
+                function preloadFrames() {
+                    return new Promise((resolve) => {
+                        for (let i = 1; i <= TOTAL_FRAMES; i++) {
+                            const img = new Image();
+                            img.src = FRAME_PATH(i);
+                            img.onload = () => {
+                                frameImages[i - 1] = img;
+                                loadedCount++;
+                                const pct = Math.round((loadedCount / TOTAL_FRAMES) * 100);
+
+                                loaderBar.style.width = `${pct}%`;
+                                loaderPercent.innerText = `${pct}%`;
+                                loaderStatus.innerText = `CACHING FRAME ${loadedCount} OF ${TOTAL_FRAMES}`;
+
+                                if (loadedCount === TOTAL_FRAMES) {
+                                    resolve();
+                                }
+                            };
+                            img.onerror = () => {
+                                loadedCount++;
+                                if (loadedCount === TOTAL_FRAMES) resolve();
+                            };
+                        }
+                    });
+                }
+
+                // Initialize Page After Assets Preload
+                preloadFrames().then(() => {
+                    resizeCanvas();
+                    drawFrame(0);
+
+                    // Preloader Exit Animation
+                    const tlOut = gsap.timeline({
+                        onComplete: () => {
+                            loader.style.display = 'none';
+                            initScrollAnimations();
+                        }
+                    });
+
+                    tlOut.to(loaderStatus, { text: "ENGINE READY", duration: 0.3 })
+                        .to(loader, {
+                            yPercent: -100,
+                            duration: 0.9,
+                            ease: "power4.inOut"
+                        })
+                        .to(mainApp, {
+                            opacity: 1,
+                            duration: 0.6
+                        }, "-=0.4");
+                });
+
+                // Master GSAP Scroll-Driven Video Playback Timeline
+                function initScrollAnimations() {
+                    const frameTracker = { frame: 0 };
+
+                    // ScrollTrigger Video Frame Scrubbing
+                    gsap.to(frameTracker, {
+                        frame: TOTAL_FRAMES - 1,
+                        ease: "none",
+                        scrollTrigger: {
+                            trigger: "#hero-section",
+                            start: "top top",
+                            end: "bottom bottom",
+                            scrub: 0.6, // Buttery smooth momentum interpolation
+                            onUpdate: () => {
+                                const targetIndex = Math.floor(frameTracker.frame);
+                                if (targetIndex !== currentFrameIndex && targetIndex >= 0 && targetIndex < TOTAL_FRAMES) {
+                                    currentFrameIndex = targetIndex;
+                                    drawFrame(currentFrameIndex);
+                                }
+                            }
+                        }
+                    });
+
+                    // Stage 1 (0% to 22%): Fade out as fluid explodes
+                    gsap.to("#stage-1", {
+                        opacity: 0,
+                        y: -60,
+                        ease: "power2.inOut",
+                        scrollTrigger: {
+                            trigger: "#hero-section",
+                            start: "top top",
+                            end: "20% top",
+                            scrub: true
+                        }
+                    });
+
+                    // Stage 2 (24% to 54%): Dual Fluid Colliding
+                    gsap.timeline({
+                        scrollTrigger: {
+                            trigger: "#hero-section",
+                            start: "22% top",
+                            end: "54% top",
+                            scrub: true
+                        }
+                    })
+                        .fromTo("#stage-2", { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: 1 })
+                        .to("#stage-2", { opacity: 0, y: -40, duration: 1, delay: 0.5 });
+
+                    // Stage 3 (56% to 84%): Can Centerpiece & Spec Badges
+                    gsap.timeline({
+                        scrollTrigger: {
+                            trigger: "#hero-section",
+                            start: "55% top",
+                            end: "84% top",
+                            scrub: true
+                        }
+                    })
+                        .fromTo("#stage-3", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 1 })
+                        .to("#stage-3", { opacity: 0, y: -40, duration: 1, delay: 0.6 });
+
+                    // Stage 4 (86% to 100%): Final CTA Lockup
+                    gsap.timeline({
+                        scrollTrigger: {
+                            trigger: "#hero-section",
+                            start: "86% top",
+                            end: "bottom bottom",
+                            scrub: true
+                        }
+                    })
+                        .fromTo("#stage-4", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 1 });
+                }
+
+                // Interactive Autoplay Video Button Logic
+                if (videoAutoplayBtn) {
+                    videoAutoplayBtn.addEventListener('click', () => {
+                        const hero = document.getElementById('hero-section');
+                        const maxScroll = hero.scrollHeight - window.innerHeight;
+
+                        if (!isAutoplaying) {
+                            isAutoplaying = true;
+                            autoplayIcon.innerText = "pause";
+                            autoplayText.innerText = "PAUSE";
+
+                            autoplayTween = gsap.to(window, {
+                                duration: 10,
+                                scrollTo: maxScroll,
+                                ease: "linear",
+                                onUpdate: () => {
+                                    lenis.scrollTo(window.scrollY, { immediate: true });
+                                },
+                                onComplete: () => {
+                                    isAutoplaying = false;
+                                    autoplayIcon.innerText = "play_arrow";
+                                    autoplayText.innerText = "AUTOPLAY";
+                                }
+                            });
+                        } else {
+                            isAutoplaying = false;
+                            autoplayIcon.innerText = "play_arrow";
+                            autoplayText.innerText = "AUTOPLAY";
+                            if (autoplayTween) autoplayTween.pause();
+                        }
+                    });
+                }
+
+                // Reset Scroll Button
+                if (resetScrollBtn) {
+                    resetScrollBtn.addEventListener('click', () => {
+                        lenis.scrollTo(0, { duration: 1.5 });
+                    });
+                }
+
+                // Interactive Timeline Scrubber Click & Drag
+                if (timelineScrubber) {
+                    timelineScrubber.addEventListener('click', (e) => {
+                        const rect = timelineScrubber.getBoundingClientRect();
+                        const clickX = e.clientX - rect.left;
+                        const pct = Math.max(0, Math.min(1, clickX / rect.width));
+                        const hero = document.getElementById('hero-section');
+                        const targetScroll = pct * (hero.scrollHeight - window.innerHeight);
+                        lenis.scrollTo(targetScroll, { duration: 0.8 });
+                    });
+                }
+
+                // Custom Interactive Cursor Follower
+                const cursor = document.getElementById('cursor');
+                const cursorText = document.getElementById('cursor-text');
+
+                if (cursor && window.matchMedia('(pointer: fine)').matches) {
+                    window.addEventListener('mousemove', (e) => {
+                        cursor.style.left = `${e.clientX}px`;
+                        cursor.style.top = `${e.clientY}px`;
+                    });
+
+                    document.querySelectorAll('.cursor-hover, button, a').forEach(el => {
+                        el.addEventListener('mouseenter', (e) => {
+                            cursor.classList.add('active');
+                            const customTag = el.getAttribute('data-cursor') || 'VIEW';
+                            if (cursorText) cursorText.innerText = customTag;
+                            playSyntheticSound('hover');
+                        });
+                        el.addEventListener('mouseleave', () => {
+                            cursor.classList.remove('active');
+                        });
+                    });
+                }
+
+                // Web Audio API Procedural Sci-Fi Sound Synthesizer (No external audio files needed!)
+                let audioCtx = null;
+                let isMuted = true;
+                const soundBtn = document.getElementById('sound-btn');
+                const soundLabel = document.getElementById('sound-label');
+                const soundBars = document.querySelectorAll('.sound-bar');
+
+                function initAudio() {
+                    if (!audioCtx) {
+                        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    }
+                    if (audioCtx.state === 'suspended') {
+                        audioCtx.resume();
+                    }
+                }
+
+                function playSyntheticSound(type) {
+                    if (isMuted || !audioCtx) return;
+                    try {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+
+                        if (type === 'hover') {
+                            osc.type = 'sine';
+                            osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+                            osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.08);
+                            gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+                            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.08);
+                            osc.start();
+                            osc.stop(audioCtx.currentTime + 0.08);
+                        } else if (type === 'click') {
+                            osc.type = 'triangle';
+                            osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                            osc.frequency.exponentialRampToValueAtTime(200, audioCtx.currentTime + 0.15);
+                            gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.15);
+                            osc.start();
+                            osc.stop(audioCtx.currentTime + 0.15);
+                        }
+                    } catch (e) { }
+                }
+
+                if (soundBtn) {
+                    soundBtn.addEventListener('click', () => {
+                        initAudio();
+                        isMuted = !isMuted;
+                        if (!isMuted) {
+                            soundLabel.innerText = "AUDIO ON";
+                            soundBars.forEach(b => b.classList.remove('paused'));
+                            playSyntheticSound('click');
+                        } else {
+                            soundLabel.innerText = "AUDIO OFF";
+                            soundBars.forEach(b => b.classList.add('paused'));
+                        }
+                    });
+                }
+
+            })();
+    </script>
+</body>
+
+</html>
